@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pub Master 2025</title>
+
+<style>
+:root{
+    --bg:#0f172a;
+    --card:#ffffff;
+    --primary:#2563eb;
+    --text:#1e293b;
+}
+
+body{
+    margin:0;
+    font-family: "Segoe UI", sans-serif;
+    background:#f1f5f9;
+    color:var(--text);
+}
+
+header{
+    background:var(--bg);
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+header h1{
+    margin:0;
+}
+
+.lang-switch{
+    margin-top:10px;
+}
+
+.layout{
+    display:flex;
+}
+
+.sidebar{
+    width:250px;
+    background:#020617;
+    color:white;
+    min-height:100vh;
+    padding-top:20px;
+}
+
+.sidebar div{
+    padding:14px;
+    cursor:pointer;
+    color:#cbd5e1;
+    transition:0.3s;
+}
+
+.sidebar div:hover{
+    background:#1e293b;
+    color:white;
+}
+
+.main{
+    flex:1;
+    padding:20px;
+}
+
+.card{
+    background:var(--card);
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.05);
+    margin-bottom:20px;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th, td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:left;
+}
+
+.hidden{
+    display:none;
+}
+
+.badge{
+    padding:4px 8px;
+    border-radius:6px;
+    background:#e2e8f0;
+}
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+
+.stat-box{
+    background:#eff6ff;
+    padding:20px;
+    border-radius:12px;
+    font-size:18px;
+}
+
+@media(max-width:768px){
+    .layout{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+        min-height:auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📘 Pub Master 2025</h1>
+    <p id="authorText">Автор: Абдыжапаров Абдижамил Эсенбаевич</p>
+
+    <div class="lang-switch">
+        <select id="lang" onchange="changeLang()">
+            <option value="ru">Русский</option>
+            <option value="tj">Тоҷикӣ</option>
+        </select>
+    </div>
+</header>
+
+<div class="layout">
+
+<div class="sidebar">
+    <div onclick="show('dashboard')" id="nav_dashboard">🏠 Панель</div>
+    <div onclick="show('users')" id="nav_users">🧑‍💼 Пользователи</div>
+    <div onclick="show('students')" id="nav_students">👨‍🎓 Ученики</div>
+    <div onclick="show('teachers')" id="nav_teachers">👩‍🏫 Учителя</div>
+    <div onclick="show('schedule')" id="nav_schedule">📅 Расписание</div>
+    <div onclick="show('journal')" id="nav_journal">📘 Журнал</div>
+    <div onclick="show('finance')" id="nav_finance">💰 Финансы</div>
+    <div onclick="show('documents')" id="nav_documents">📂 Документы</div>
+    <div onclick="show('security')" id="nav_security">🔐 Безопасность</div>
+</div>
+
+<div class="main">
+
+<div id="dashboard" class="card">
+    <h2 id="dashboard_title">📊 Панель управления</h2>
+
+    <div class="dashboard-grid">
+        <div class="stat-box" id="studentsCount"></div>
+        <div class="stat-box" id="teachersCount"></div>
+        <div class="stat-box" id="gradesCount"></div>
+        <div class="stat-box" id="attendanceCount"></div>
+    </div>
+</div>
+
+<div id="users" class="card hidden">
+    <h2 id="users_title">🧑‍💼 Управление пользователями</h2>
+
+    <input placeholder="Логин">
+    <input placeholder="Пароль" type="password">
+
+    <select>
+        <option>Администратор</option>
+        <option>Учитель</option>
+        <option>Ученик</option>
+        <option>Родитель</option>
+    </select>
+
+    <button>Создать пользователя</button>
+</div>
+
+<div id="students" class="card hidden">
+    <h2 id="students_title">👨‍🎓 Ученики</h2>
+
+    <input id="s_name" placeholder="ФИО">
+    <input id="s_birth" type="date">
+    <input id="s_parent" placeholder="Родитель">
+
+    <button onclick="addStudent()" id="addStudentBtn">Добавить</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Имя</th>
+                <th>Дата рождения</th>
+                <th>Родитель</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+<div id="teachers" class="card hidden">
+    <h2 id="teachers_title">👩‍🏫 Учителя</h2>
+
+    <input id="t_name" placeholder="Имя">
+    <input id="t_subject" placeholder="Предмет">
+
+    <button onclick="addTeacher()">Добавить</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Имя</th>
+                <th>Предмет</th>
+            </tr>
+        </thead>
+        <tbody id="teacherTable"></tbody>
+    </table>
+</div>
+
+<div id="schedule" class="card hidden">
+    <h2>📅 Расписание занятий</h2>
+
+    <input placeholder="Класс">
+    <input placeholder="Предмет">
+    <input type="time">
+
+    <button>Добавить урок</button>
+</div>
+
+<div id="journal" class="card hidden">
+    <h2>📘 Электронный журнал</h2>
+
+    <input id="j_student" placeholder="Ученик">
+    <input id="j_grade" type="number" placeholder="Оценка">
+
+    <button onclick="addGrade()">Добавить</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Ученик</th>
+                <th>Оценка</th>
+            </tr>
+        </thead>
+        <tbody id="gradeTable"></tbody>
+    </table>
+</div>
+
+<div id="finance" class="card hidden">
+    <h2>💰 Финансовый модуль</h2>
+
+    <input placeholder="Платёж">
+    <input placeholder="Описание">
+
+    <button>Сохранить</button>
+</div>
+
+<div id="documents" class="card hidden">
+    <h2>📂 Документооборот</h2>
+
+    <input type="file">
+
+    <button>Загрузить PDF</button>
+</div>
+
+<div id="security" class="card hidden">
+    <h2>🔐 Безопасность</h2>
+
+    <ul>
+        <li>Защита паролем</li>
+        <li>Backup системы</li>
+        <li>Логирование действий</li>
+        <li>Резервное копирование</li>
+    </ul>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let teachers = JSON.parse(localStorage.getItem("teachers")) || [];
+let grades = JSON.parse(localStorage.getItem("grades")) || [];
+
+function show(id){
+    document.querySelectorAll(".card").forEach(card=>{
+        card.classList.add("hidden");
+    });
+
+    document.getElementById(id).classList.remove("hidden");
+}
+
+function addStudent(){
+    students.push({
+        name:s_name.value,
+        birth:s_birth.value,
+        parent:s_parent.value
+    });
+
+    localStorage.setItem("students", JSON.stringify(students));
+
+    renderStudents();
+    renderStats();
+}
+
+function renderStudents(){
+    studentTable.innerHTML = "";
+
+    students.forEach(s=>{
+        studentTable.innerHTML += `
+        <tr>
+            <td>${s.name}</td>
+            <td>${s.birth}</td>
+            <td>${s.parent}</td>
+        </tr>`;
+    });
+}
+
+function addTeacher(){
+    teachers.push({
+        name:t_name.value,
+        subject:t_subject.value
+    });
+
+    localStorage.setItem("teachers", JSON.stringify(teachers));
+
+    renderTeachers();
+    renderStats();
+}
+
+function renderTeachers(){
+    teacherTable.innerHTML = "";
+
+    teachers.forEach(t=>{
+        teacherTable.innerHTML += `
+        <tr>
+            <td>${t.name}</td>
+            <td>${t.subject}</td>
+        </tr>`;
+    });
+}
+
+function addGrade(){
+    grades.push({
+        student:j_student.value,
+        grade:j_grade.value
+    });
+
+    localStorage.setItem("grades", JSON.stringify(grades));
+
+    renderGrades();
+    renderStats();
+}
+
+function renderGrades(){
+    gradeTable.innerHTML = "";
+
+    grades.forEach(g=>{
+        gradeTable.innerHTML += `
+        <tr>
+            <td>${g.student}</td>
+            <td>${g.grade}</td>
+        </tr>`;
+    });
+}
+
+function renderStats(){
+    document.getElementById("studentsCount").innerHTML =
+        "👨‍🎓 Ученики: " + students.length;
+
+    document.getElementById("teachersCount").innerHTML =
+        "👩‍🏫 Учителя: " + teachers.length;
+
+    document.getElementById("gradesCount").innerHTML =
+        "📘 Оценки: " + grades.length;
+
+    document.getElementById("attendanceCount").innerHTML =
+        "📅 Посещаемость: 0";
+}
+
+const translations = {
+    ru:{
+        dashboard:"🏠 Панель",
+        students:"👨‍🎓 Ученики",
+        teachers:"👩‍🏫 Учителя"
+    },
+    tj:{
+        dashboard:"🏠 Панел",
+        students:"👨‍🎓 Хонандагон",
+        teachers:"👩‍🏫 Омӯзгорон"
+    }
+};
+
+function changeLang(){
+    const lang = document.getElementById("lang").value;
+
+    if(lang === "tj"){
+        document.getElementById("nav_dashboard").innerText = translations.tj.dashboard;
+        document.getElementById("nav_students").innerText = translations.tj.students;
+        document.getElementById("nav_teachers").innerText = translations.tj.teachers;
+    }else{
+        document.getElementById("nav_dashboard").innerText = translations.ru.dashboard;
+        document.getElementById("nav_students").innerText = translations.ru.students;
+        document.getElementById("nav_teachers").innerText = translations.ru.teachers;
+    }
+}
+
+renderStudents();
+renderTeachers();
+renderGrades();
+renderStats();
+
+</script>
+
+</body>
+</html>
